@@ -72,6 +72,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumMiniCore
+import com.qvault.app.ui.components.QuantumPrismCard
+import com.qvault.app.ui.components.QuantumSynthesisPanel
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
 import com.qvault.app.ui.theme.VaultSurface
@@ -109,6 +112,7 @@ fun SecuritySettingsScreen(
 
     var pendingExportUri by remember { mutableStateOf<Uri?>(null) }
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+    var backupBusyLabel by remember { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -170,17 +174,29 @@ fun SecuritySettingsScreen(
             }
         }
 
-        // 1. Quantum Security Audit Panel (weighted two-column aligned rows)
-        SectionCard {
+        backupBusyLabel?.let { label ->
+            QuantumSynthesisPanel(
+                title = label,
+                subtitle = "ML-KEM-1024 • ML-DSA-87 • SHA3-512",
+                icon = Icons.Default.Shield,
+                compact = true,
+            )
+        }
+
+        // 1. Quantum Security Audit Panel (weighted two-column aligned rows with holographic prism rim)
+        QuantumPrismCard(
+            cornerRadius = 18.dp,
+            borderAlpha = 0.60f,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Default.Shield,
-                    contentDescription = null,
-                    tint = QuantumEmerald,
-                    modifier = Modifier.size(20.dp),
+                QuantumMiniCore(
+                    icon = Icons.Default.Shield,
+                    size = 32.dp,
                 )
                 Text(
                     text = "Quantum Security Audit",
@@ -228,6 +244,7 @@ fun SecuritySettingsScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
+            }
             }
         }
 
@@ -500,6 +517,7 @@ fun SecuritySettingsScreen(
                     onClick = {
                         val passChars = passphrase.toCharArray()
                         pendingExportUri = null
+                        backupBusyLabel = "Sealing Quantum Backup"
                         scope.launch {
                             try {
                                 val (pwCount, docCount) = activity.contentResolver.openOutputStream(uri)?.use { out ->
@@ -510,6 +528,8 @@ fun SecuritySettingsScreen(
                                 )
                             } catch (e: Exception) {
                                 statusBanner = SettingsBanner("Export failed: ${e.message}", isError = true)
+                            } finally {
+                                backupBusyLabel = null
                             }
                         }
                     },
@@ -586,6 +606,7 @@ fun SecuritySettingsScreen(
                         val passChars = passphrase.toCharArray()
                         val recKey = recoveryKey.trim().ifBlank { null }
                         pendingImportUri = null
+                        backupBusyLabel = "Verifying Signature & Restoring"
                         scope.launch {
                             try {
                                 val (pwCount, docCount) = activity.contentResolver.openInputStream(uri)?.use { input ->
@@ -596,6 +617,8 @@ fun SecuritySettingsScreen(
                                 )
                             } catch (e: Exception) {
                                 statusBanner = SettingsBanner("Restore rejected: ${e.message}", isError = true)
+                            } finally {
+                                backupBusyLabel = null
                             }
                         }
                     },

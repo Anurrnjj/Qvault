@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.qvault.app.security.VaultLockState
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumMiniCore
+import com.qvault.app.ui.components.QuantumNebulaBackdrop
 import com.qvault.app.ui.screens.DocumentsScreen
 import com.qvault.app.ui.screens.LockScreen
 import com.qvault.app.ui.screens.OnboardingScreen
@@ -108,27 +110,10 @@ fun QVaultRootApp(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(
-                                                Brush.linearGradient(
-                                                    listOf(
-                                                        QuantumEmerald.copy(alpha = 0.25f),
-                                                        QuantumCyan.copy(alpha = 0.20f),
-                                                    ),
-                                                ),
-                                            ),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Shield,
-                                            contentDescription = null,
-                                            tint = QuantumEmerald,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    }
+                                    QuantumMiniCore(
+                                        icon = Icons.Default.Shield,
+                                        size = 38.dp,
+                                    )
                                     Column(modifier = Modifier.weight(1f, fill = false)) {
                                         Text(
                                             text = "QVault",
@@ -268,6 +253,7 @@ fun QVaultRootApp(
                     }
 
                     Box(modifier = Modifier.weight(1f)) {
+                        QuantumNebulaBackdrop(intensity = 0.42f)
                         when (selectedTab) {
                             0 -> PasswordsScreen(activity = activity, session = session)
                             1 -> DocumentsScreen(activity = activity, session = session)

@@ -64,6 +64,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.QuantumNebulaBackdrop
+import com.qvault.app.ui.components.QuantumPrismCard
+import com.qvault.app.ui.components.QuantumSynthesisPanel
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -88,57 +92,44 @@ fun OnboardingScreen(
     val isRecoveryStep = generatedRecoveryKey != null
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Step pill indicator
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = QuantumEmerald.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, QuantumEmerald.copy(alpha = 0.35f)),
-            ) {
-                Text(
-                    text = if (isRecoveryStep) "STEP 2 OF 2 • RECOVERY KIT" else "STEP 1 OF 2 • VAULT SETUP",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = QuantumEmerald,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                )
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            // Hero icon badge (explicit square size avoids distortion)
-            Box(
+        var isGeneratingState by remember { mutableStateOf(false) }
+        Box(modifier = Modifier.fillMaxSize()) {
+            QuantumNebulaBackdrop(intensity = if (isGeneratingState) 1.35f else 0.92f)
+            Column(
                 modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                QuantumEmerald.copy(alpha = 0.24f),
-                                QuantumCyan.copy(alpha = 0.16f),
-                            ),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
+                    .fillMaxSize()
+                    .padding(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    imageVector = if (isRecoveryStep) Icons.Default.VpnKey else Icons.Default.Shield,
-                    contentDescription = null,
-                    tint = QuantumEmerald,
-                    modifier = Modifier.size(38.dp),
-                )
-            }
+                // Step pill indicator
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = QuantumEmerald.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, QuantumEmerald.copy(alpha = 0.38f)),
+                ) {
+                    Text(
+                        text = if (isRecoveryStep) "STEP 2 OF 2 • RECOVERY KIT" else "STEP 1 OF 2 • VAULT SETUP",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = QuantumEmerald,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
 
-            Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
+
+                if (!isGeneratingState) {
+                    QuantumAlienCoreOrb(
+                        icon = if (isRecoveryStep) Icons.Default.VpnKey else Icons.Default.Shield,
+                        size = 122.dp,
+                        active = false,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
 
             if (generatedRecoveryKey != null) {
                 val formattedLines = remember(generatedRecoveryKey) {
@@ -163,10 +154,9 @@ fun OnboardingScreen(
 
                 Spacer(Modifier.height(22.dp))
 
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = VaultSurface,
-                    border = BorderStroke(1.dp, VaultBorder),
+                QuantumPrismCard(
+                    cornerRadius = 20.dp,
+                    borderAlpha = 0.68f,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -293,6 +283,7 @@ fun OnboardingScreen(
                         errorMessage = "Passwords do not match."
                     else -> {
                         isGenerating = true
+                        isGeneratingState = true
                         errorMessage = null
                         scope.launch {
                             try {
@@ -304,6 +295,7 @@ fun OnboardingScreen(
                                 errorMessage = e.message ?: "Vault initialization failed"
                             } finally {
                                 isGenerating = false
+                                isGeneratingState = false
                             }
                         }
                     }
@@ -348,10 +340,16 @@ fun OnboardingScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = VaultSurface,
-                border = BorderStroke(1.dp, VaultBorder),
+            if (isGenerating) {
+                QuantumSynthesisPanel(
+                    title = "Synthesizing Quantum Keys",
+                    subtitle = "ML-KEM-1024 • ML-DSA-87 • ARGON2ID",
+                    icon = Icons.Default.Shield,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else QuantumPrismCard(
+                cornerRadius = 22.dp,
+                borderAlpha = 0.62f,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -492,6 +490,7 @@ fun OnboardingScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

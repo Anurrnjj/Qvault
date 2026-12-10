@@ -66,7 +66,7 @@
             android:name="com.qvault.autofill.QVaultCredentialProviderService"
             android:enabled="true"
             android:exported="true"
-            android:icon="@drawable/ic_qvault_logo"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/credential_provider_label"
             android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
             tools:targetApi="upside_down_cake">

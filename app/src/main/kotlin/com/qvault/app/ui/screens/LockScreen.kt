@@ -55,6 +55,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.QuantumNebulaBackdrop
+import com.qvault.app.ui.components.QuantumPrismCard
+import com.qvault.app.ui.components.QuantumSynthesisPanel
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -141,39 +145,26 @@ fun LockScreen(
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
+        Box(modifier = Modifier.fillMaxSize()) {
+            QuantumNebulaBackdrop(intensity = if (unlocking) 1.35f else 0.90f)
+            Column(
                 modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                QuantumEmerald.copy(alpha = 0.24f),
-                                QuantumCyan.copy(alpha = 0.16f),
-                            ),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
+                    .fillMaxSize()
+                    .padding(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = null,
-                    tint = QuantumEmerald,
-                    modifier = Modifier.size(36.dp),
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
+                if (!unlocking) {
+                    QuantumAlienCoreOrb(
+                        icon = Icons.Default.Lock,
+                        size = 132.dp,
+                        active = false,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                }
 
             Text(
                 text = "QVault Locked",
@@ -191,10 +182,16 @@ fun LockScreen(
 
             Spacer(Modifier.height(26.dp))
 
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = VaultSurface,
-                border = BorderStroke(1.dp, VaultBorder),
+            if (unlocking) {
+                QuantumSynthesisPanel(
+                    title = "Decapsulating Vault Key",
+                    subtitle = "ML-KEM-1024 + X25519 • ARGON2ID",
+                    icon = Icons.Default.Lock,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else QuantumPrismCard(
+                cornerRadius = 22.dp,
+                borderAlpha = 0.62f,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -306,6 +303,7 @@ fun LockScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

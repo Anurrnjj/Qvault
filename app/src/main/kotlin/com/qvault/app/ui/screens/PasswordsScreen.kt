@@ -93,6 +93,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumAlienCoreOrb
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -264,21 +265,11 @@ fun PasswordsScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(VaultSurfaceElevated),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Key,
-                                contentDescription = null,
-                                tint = QuantumEmerald,
-                                modifier = Modifier.size(30.dp),
-                            )
-                        }
-                        Spacer(Modifier.height(14.dp))
+                        QuantumAlienCoreOrb(
+                            icon = Icons.Default.Key,
+                            size = 116.dp,
+                        )
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = if (searchQuery.isBlank() && selectedCategory == "All") {
                                 "Your password vault is empty"

@@ -95,6 +95,8 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.fragment.app.FragmentActivity
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.QuantumSynthesisPanel
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
 import com.qvault.app.ui.theme.VaultSurface
@@ -241,33 +243,13 @@ fun DocumentsScreen(
             }
 
             if (isProcessing) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = VaultSurfaceElevated,
-                    border = BorderStroke(1.dp, QuantumEmerald.copy(alpha = 0.35f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = QuantumEmerald,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = "Running offline OCR & encrypting with AES-256-GCM...",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
+                QuantumSynthesisPanel(
+                    title = "Sealing Encrypted Document",
+                    subtitle = "OFFLINE OCR • AES-256-GCM 64K",
+                    icon = Icons.Default.DocumentScanner,
+                    compact = true,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                )
             }
 
             if (filteredDocuments.isEmpty() && !isProcessing) {
@@ -278,21 +260,11 @@ fun DocumentsScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(VaultSurfaceElevated),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DocumentScanner,
-                                contentDescription = null,
-                                tint = QuantumEmerald,
-                                modifier = Modifier.size(30.dp),
-                            )
-                        }
-                        Spacer(Modifier.height(14.dp))
+                        QuantumAlienCoreOrb(
+                            icon = Icons.Default.DocumentScanner,
+                            size = 116.dp,
+                        )
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             text = if (searchQuery.isBlank() && selectedCategory == "All") {
                                 "No encrypted documents yet"
@@ -798,16 +770,17 @@ private fun SecureDocumentViewerDialog(
 
             if (selectedTab == 0) {
                 when {
-                    loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            CircularProgressIndicator(color = QuantumEmerald)
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = "Decrypting document...",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    loading -> Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        QuantumSynthesisPanel(
+                            title = "Materializing Pages",
+                            subtitle = "DECRYPTING AES-256-GCM STREAM",
+                            icon = Icons.Default.Description,
+                        )
                     }
                     errorMsg != null -> Box(
                         modifier = Modifier
