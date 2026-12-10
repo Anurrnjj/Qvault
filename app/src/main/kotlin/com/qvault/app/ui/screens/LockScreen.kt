@@ -1,12 +1,23 @@
 package com.qvault.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
@@ -20,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +44,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.qvault.app.security.VaultSessionManager
+import com.qvault.app.ui.theme.QuantumCyan
+import com.qvault.app.ui.theme.QuantumEmerald
+import com.qvault.app.ui.theme.VaultBorder
+import com.qvault.app.ui.theme.VaultSurface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.min
@@ -51,6 +72,7 @@ fun LockScreen(
     onUnlocked: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val failedAttempts by session.failedAttempts.collectAsState()
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -69,18 +91,40 @@ fun LockScreen(
             cipher = cipher,
             onSuccess = { authedCipher ->
                 unlocking = true
+                errorMsg = null
                 scope.launch {
                     val ok = session.unlockWithBiometricCipher(authedCipher)
                     unlocking = false
                     if (ok) {
                         onUnlocked()
                     } else {
-                        errorMsg = "Biometric unlock failed. Please enter Master Password."
+                        errorMsg = "Biometric unlock failed. Enter your master password."
                     }
                 }
             },
             onError = { msg -> errorMsg = msg },
         )
+    }
+
+    fun submitMasterPassword() {
+        if (password.isBlank() || unlocking || cooldownSeconds > 0) return
+        focusManager.clearFocus()
+        unlocking = true
+        errorMsg = null
+        scope.launch {
+            val ok = session.unlockWithMasterPassword(password.toCharArray())
+            password = ""
+            unlocking = false
+            if (ok) {
+                onUnlocked()
+            } else {
+                errorMsg = "Incorrect master password."
+                val attempts = session.failedAttempts.value
+                if (attempts >= 3) {
+                    cooldownSeconds = min(60, 2.0.pow((attempts - 2).toDouble()).toInt())
+                }
+            }
+        }
     }
 
     LaunchedEffect(biometricReady) {
@@ -96,112 +140,171 @@ fun LockScreen(
         }
     }
 
-    Scaffold { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp),
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = Icons.Default.Lock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.height(52.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "QVault Locked",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = subtitleOverride ?: "Decrypt ML-KEM-1024 + AES-256-GCM Vault",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(24.dp))
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = {
-                    password = it
-                    errorMsg = null
-                },
-                label = { Text("Master Password") },
-                singleLine = true,
-                enabled = !unlocking && cooldownSeconds == 0,
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { showPassword = !showPassword }) {
-                        Icon(
-                            if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = "Toggle visibility",
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (errorMsg != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(errorMsg!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-
-            if (cooldownSeconds > 0) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Too many attempts. Retry in ${cooldownSeconds}s.",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.labelMedium,
+            Box(
+                modifier = Modifier
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                QuantumEmerald.copy(alpha = 0.24f),
+                                QuantumCyan.copy(alpha = 0.16f),
+                            ),
+                        ),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = QuantumEmerald,
+                    modifier = Modifier.size(36.dp),
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    if (password.isBlank()) return@Button
-                    unlocking = true
-                    errorMsg = null
-                    scope.launch {
-                        val ok = session.unlockWithMasterPassword(password.toCharArray())
-                        password = ""
-                        unlocking = false
-                        if (ok) {
-                            onUnlocked()
-                        } else {
-                            errorMsg = "Incorrect master password."
-                            if (failedAttempts >= 2) {
-                                cooldownSeconds = min(60, 2.0.pow((failedAttempts - 1).toDouble()).toInt())
-                            }
-                        }
-                    }
-                },
-                enabled = !unlocking && cooldownSeconds == 0,
+            Spacer(Modifier.height(18.dp))
+
+            Text(
+                text = "QVault Locked",
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = subtitleOverride ?: "ML-KEM-1024 + AES-256-GCM Encrypted Vault",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+
+            Spacer(Modifier.height(26.dp))
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = VaultSurface,
+                border = BorderStroke(1.dp, VaultBorder),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                if (unlocking) {
-                    CircularProgressIndicator(modifier = Modifier.height(20.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.padding(6.dp))
-                    Text("Deriving Argon2id & Decapsulating ML-KEM...")
-                } else {
-                    Text("Unlock Vault")
-                }
-            }
-
-            if (biometricReady) {
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = { triggerBiometric() },
-                    enabled = !unlocking,
-                    modifier = Modifier.fillMaxWidth(),
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(Icons.Default.Fingerprint, contentDescription = null)
-                    Spacer(Modifier.padding(4.dp))
-                    Text("Unlock with Biometrics")
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            errorMsg = null
+                        },
+                        label = { Text("Master Password") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        enabled = !unlocking && cooldownSeconds == 0,
+                        isError = errorMsg != null,
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { submitMasterPassword() },
+                        ),
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = "Toggle password visibility",
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    if (errorMsg != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = errorMsg!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
+                    if (cooldownSeconds > 0) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Too many failed attempts ($failedAttempts). Try again in ${cooldownSeconds}s.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.labelMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Button(
+                        onClick = { submitMasterPassword() },
+                        enabled = password.isNotBlank() && !unlocking && cooldownSeconds == 0,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
+                        if (unlocking) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "Unlocking Vault...",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        } else {
+                            Text(
+                                text = "Unlock Vault",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+
+                    if (biometricReady) {
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = { triggerBiometric() },
+                            enabled = !unlocking,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, VaultBorder),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Fingerprint,
+                                contentDescription = null,
+                                tint = QuantumEmerald,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Unlock with Biometrics", maxLines = 1)
+                        }
+                    }
                 }
             }
         }
