@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QVault</string>
+    <string name="autofill_service_label">QVault Post-Quantum Autofill</string>
+    <string name="credential_provider_label">QVault Passwords</string>
+    <string name="credential_provider_subtitle">Post-quantum offline password vault</string>
+</resources>

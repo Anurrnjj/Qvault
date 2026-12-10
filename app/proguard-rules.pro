@@ -1,0 +1,5 @@
+-keep class org.bouncycastle.** { *; }
+-dontwarn org.bouncycastle.**
+-keep class com.lambdapioneer.argon2kt.** { *; }
+-keep class net.zetetic.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
