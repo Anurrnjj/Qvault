@@ -288,11 +288,17 @@ class QuantumBackupManager(
         val edSig = ByteArray(edLen)
         dataIn.readFully(edSig)
 
-        val header = json.decodeFromString<QuantumBackupHeader>(String(headerBytes, StandardCharsets.UTF_8))
-        val embeddedSigner = HybridSignPublicKey(
-            mlDsaPublicKey = b64Dec(header.signerMlDsaPubB64),
-            ed25519PublicKey = b64Dec(header.signerEd25519PubB64),
-        )
+        val header: QuantumBackupHeader
+        val embeddedSigner: HybridSignPublicKey
+        try {
+            header = json.decodeFromString<QuantumBackupHeader>(String(headerBytes, StandardCharsets.UTF_8))
+            embeddedSigner = HybridSignPublicKey(
+                mlDsaPublicKey = b64Dec(header.signerMlDsaPubB64),
+                ed25519PublicKey = b64Dec(header.signerEd25519PubB64),
+            )
+        } catch (e: Exception) {
+            throw GeneralSecurityException("Corrupted or tampered backup header", e)
+        }
         if (expectedSignerPublicKey != null && embeddedSigner != expectedSignerPublicKey) {
             throw GeneralSecurityException("Backup signer public key does not match this vault")
         }

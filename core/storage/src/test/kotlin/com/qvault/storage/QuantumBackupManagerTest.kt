@@ -106,15 +106,30 @@ class QuantumBackupManagerTest {
             assertEquals("GitHub", recoveryRestored.manifest.passwords.single().title)
             assertEquals("REPUBLIC PASSPORT NO P1234567", recoveryRestored.manifest.documents.single().ocrText)
 
-            // 3. Flip 1 byte in archive -> ML-DSA-87 + Ed25519 verification must fail BEFORE decryption
-            val tampered = archiveBytes.copyOf().also { it[it.size / 2] = (it[it.size / 2].toInt() xor 0x01).toByte() }
+            // 3. Flip 1 byte in header -> must consistently reject with GeneralSecurityException
+            val tamperedHeader = archiveBytes.copyOf().also { it[it.size / 2] = (it[it.size / 2].toInt() xor 0xFF).toByte() }
             assertThrows(GeneralSecurityException::class.java) {
                 backupManager.restoreWithRecoveryKit(
-                    input = ByteArrayInputStream(tampered),
+                    input = ByteArrayInputStream(tamperedHeader),
                     backupPassphrase = "BackupPassphrase#42".toCharArray(),
                     formattedRecoveryKey = init.formattedRecoveryKey,
                 )
             }
+
+            // 4. Flip 1 byte in encrypted payload -> ML-DSA-87 + Ed25519 verification must fail BEFORE decryption
+            val headerLen = java.nio.ByteBuffer.wrap(archiveBytes, 8, 4).int
+            val payloadOffset = 8 + 4 + headerLen + 4
+            val tamperedPayload = archiveBytes.copyOf().also {
+                it[payloadOffset] = (it[payloadOffset].toInt() xor 0x01).toByte()
+            }
+            val ex = assertThrows(GeneralSecurityException::class.java) {
+                backupManager.restoreWithRecoveryKit(
+                    input = ByteArrayInputStream(tamperedPayload),
+                    backupPassphrase = "BackupPassphrase#42".toCharArray(),
+                    formattedRecoveryKey = init.formattedRecoveryKey,
+                )
+            }
+            org.junit.Assert.assertTrue(ex.message.orEmpty().contains("ML-DSA-87"))
         }
     }
 }
