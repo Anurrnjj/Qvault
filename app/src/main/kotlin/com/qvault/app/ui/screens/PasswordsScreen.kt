@@ -93,7 +93,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.EditorialSectionHeader
+import com.qvault.app.ui.components.StippleWaveCard
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -145,6 +146,12 @@ fun PasswordsScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
+            EditorialSectionHeader(
+                index = "01",
+                label = "Passwords",
+                trailing = if (filteredPasswords.size == 1) "1 login" else "${filteredPasswords.size} logins",
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 2.dp),
+            )
             if (!isAutofillEnabled) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -230,8 +237,8 @@ fun PasswordsScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = VaultSurface,
-                    unfocusedContainerColor = VaultSurface,
+                    focusedContainerColor = VaultSurface.copy(alpha = 0.76f),
+                    unfocusedContainerColor = VaultSurface.copy(alpha = 0.72f),
                     unfocusedBorderColor = VaultBorder,
                 ),
                 modifier = Modifier
@@ -258,49 +265,68 @@ fun PasswordsScreen(
             }
 
             if (filteredPasswords.isEmpty()) {
+                val isVaultEmpty = searchQuery.isBlank() && selectedCategory == "All"
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 32.dp, vertical = 24.dp),
+                        .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 92.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        QuantumAlienCoreOrb(
-                            icon = Icons.Default.Key,
-                            size = 116.dp,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = if (searchQuery.isBlank() && selectedCategory == "All") {
-                                "Your password vault is empty"
-                            } else {
-                                "No matching logins"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = if (searchQuery.isBlank() && selectedCategory == "All") {
-                                "Tap + to add a login, or sign into any app to save credentials automatically."
-                            } else {
-                                "Try a different keyword or switch back to the All category."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                    StippleWaveCard(
+                        cornerRadius = 28.dp,
+                        speed = 0.9f,
+                        bioTint = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp)
+                            .clickable(enabled = isVaultEmpty) { showAddDialog = true },
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 28.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)),
+                                modifier = Modifier.size(54.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                    Icon(
+                                        imageVector = Icons.Default.Key,
+                                        contentDescription = null,
+                                        tint = androidx.compose.ui.graphics.Color(0xFFF4F6FA),
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = if (isVaultEmpty) "Add your first password" else "No matching logins",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = androidx.compose.ui.graphics.Color(0xFFF6F8FC),
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = if (isVaultEmpty) {
+                                    "Tap here to create a login, or sign into any app to save it automatically"
+                                } else {
+                                    "Try a different keyword or switch back to the All filter"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = androidx.compose.ui.graphics.Color(0xFFC8D2E6).copy(alpha = 0.84f),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             } else {
-                Text(
-                    text = if (filteredPasswords.size == 1) "1 saved login" else "${filteredPasswords.size} saved logins",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
-                )
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp, top = 2.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp, top = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(filteredPasswords, key = { it.id }) { entry ->
@@ -412,12 +438,12 @@ private fun PasswordCard(
     val initial = entry.title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = VaultSurface,
-        border = BorderStroke(1.dp, if (expanded) QuantumEmerald.copy(alpha = 0.45f) else VaultBorder),
+        shape = RoundedCornerShape(18.dp),
+        color = VaultSurface.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, if (expanded) QuantumEmerald.copy(alpha = 0.45f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.09f)),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onToggleExpand),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

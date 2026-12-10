@@ -55,10 +55,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.LiquidIridescentBubble
+import com.qvault.app.ui.components.QVaultVectorMark
+import com.qvault.app.ui.components.QuantumHairlineRule
 import com.qvault.app.ui.components.QuantumNebulaBackdrop
-import com.qvault.app.ui.components.QuantumPrismCard
 import com.qvault.app.ui.components.QuantumSynthesisPanel
+import com.qvault.app.ui.components.SmokedGlassCard
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -146,7 +148,7 @@ fun LockScreen(
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            QuantumNebulaBackdrop(intensity = if (unlocking) 1.35f else 0.90f)
+            QuantumNebulaBackdrop(intensity = if (unlocking) 1.3f else 1.02f)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -158,12 +160,15 @@ fun LockScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (!unlocking) {
-                    QuantumAlienCoreOrb(
-                        icon = Icons.Default.Lock,
-                        size = 132.dp,
-                        active = false,
-                    )
-                    Spacer(Modifier.height(14.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        LiquidIridescentBubble(
+                            size = 104.dp,
+                            active = false,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    QVaultVectorMark(size = 24.dp)
+                    Spacer(Modifier.height(10.dp))
                 }
 
             Text(
@@ -180,18 +185,22 @@ fun LockScreen(
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
 
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(14.dp))
+            QuantumHairlineRule(
+                animatePulse = true,
+                modifier = Modifier.fillMaxWidth(0.55f),
+            )
+            Spacer(Modifier.height(22.dp))
 
             if (unlocking) {
                 QuantumSynthesisPanel(
-                    title = "Decapsulating Vault Key",
-                    subtitle = "ML-KEM-1024 + X25519 • ARGON2ID",
-                    icon = Icons.Default.Lock,
+                    title = "Decapsulating vault key",
+                    subtitle = "ML-KEM-1024 + X25519 · ARGON2ID",
                     modifier = Modifier.fillMaxWidth(),
                 )
-            } else QuantumPrismCard(
+            } else SmokedGlassCard(
                 cornerRadius = 22.dp,
-                borderAlpha = 0.62f,
+                highlighted = true,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(

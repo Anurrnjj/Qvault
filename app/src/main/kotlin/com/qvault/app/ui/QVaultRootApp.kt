@@ -56,7 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.qvault.app.security.VaultLockState
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumMiniCore
+import com.qvault.app.ui.components.QVaultVectorMark
+import com.qvault.app.ui.components.QuantumHairlineRule
 import com.qvault.app.ui.components.QuantumNebulaBackdrop
 import com.qvault.app.ui.screens.DocumentsScreen
 import com.qvault.app.ui.screens.LockScreen
@@ -110,9 +111,8 @@ fun QVaultRootApp(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    QuantumMiniCore(
-                                        icon = Icons.Default.Shield,
-                                        size = 38.dp,
+                                    QVaultVectorMark(
+                                        size = 28.dp,
                                     )
                                     Column(modifier = Modifier.weight(1f, fill = false)) {
                                         Text(
@@ -122,9 +122,9 @@ fun QVaultRootApp(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = "ML-KEM-1024 • Offline Vault",
+                                            text = "ML-KEM-1024 · OFFLINE",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -159,10 +159,10 @@ fun QVaultRootApp(
                                 }
                             },
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = VaultSurface,
+                                containerColor = VaultSurface.copy(alpha = 0.92f),
                             ),
                         )
-                        HorizontalDivider(thickness = 1.dp, color = VaultBorder.copy(alpha = 0.7f))
+                        QuantumHairlineRule(animatePulse = true)
                     }
                 },
                 bottomBar = {
@@ -253,7 +253,7 @@ fun QVaultRootApp(
                     }
 
                     Box(modifier = Modifier.weight(1f)) {
-                        QuantumNebulaBackdrop(intensity = 0.42f)
+                        QuantumNebulaBackdrop(intensity = 0.72f)
                         when (selectedTab) {
                             0 -> PasswordsScreen(activity = activity, session = session)
                             1 -> DocumentsScreen(activity = activity, session = session)

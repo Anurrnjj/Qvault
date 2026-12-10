@@ -95,8 +95,9 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.fragment.app.FragmentActivity
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.EditorialSectionHeader
 import com.qvault.app.ui.components.QuantumSynthesisPanel
+import com.qvault.app.ui.components.StippleWaveCard
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
 import com.qvault.app.ui.theme.VaultSurface
@@ -158,8 +159,26 @@ fun DocumentsScreen(
         }
     }
 
+    fun launchScanner() {
+        statusError = null
+        scope.launch {
+            try {
+                val sender = DocumentScannerFactory.getStartScanIntentSender(activity)
+                scanLauncher.launch(IntentSenderRequest.Builder(sender).build())
+            } catch (e: Exception) {
+                statusError = "Document scanner unavailable: ${e.message}. Use Import File instead."
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
+            EditorialSectionHeader(
+                index = "02",
+                label = "Documents",
+                trailing = if (filteredDocuments.size == 1) "1 file" else "${filteredDocuments.size} files",
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 2.dp),
+            )
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -183,8 +202,8 @@ fun DocumentsScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = VaultSurface,
-                    unfocusedContainerColor = VaultSurface,
+                    focusedContainerColor = VaultSurface.copy(alpha = 0.76f),
+                    unfocusedContainerColor = VaultSurface.copy(alpha = 0.72f),
                     unfocusedBorderColor = VaultBorder,
                 ),
                 modifier = Modifier
@@ -244,58 +263,76 @@ fun DocumentsScreen(
 
             if (isProcessing) {
                 QuantumSynthesisPanel(
-                    title = "Sealing Encrypted Document",
-                    subtitle = "OFFLINE OCR • AES-256-GCM 64K",
-                    icon = Icons.Default.DocumentScanner,
+                    title = "Sealing document",
+                    subtitle = "OFFLINE OCR · AES-256-GCM",
                     compact = true,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
 
             if (filteredDocuments.isEmpty() && !isProcessing) {
+                val isVaultEmpty = searchQuery.isBlank() && selectedCategory == "All"
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 32.dp, vertical = 24.dp),
+                        .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 128.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        QuantumAlienCoreOrb(
-                            icon = Icons.Default.DocumentScanner,
-                            size = 116.dp,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = if (searchQuery.isBlank() && selectedCategory == "All") {
-                                "No encrypted documents yet"
-                            } else {
-                                "No matching documents"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = if (searchQuery.isBlank() && selectedCategory == "All") {
-                                "Scan IDs, passports, or receipts with auto-crop and offline searchable OCR, or import an existing file."
-                            } else {
-                                "Try searching another keyword from the document title or scanned text."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                    StippleWaveCard(
+                        cornerRadius = 28.dp,
+                        speed = 0.9f,
+                        bioTint = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(310.dp)
+                            .clickable(enabled = isVaultEmpty) { launchScanner() },
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 28.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)),
+                                modifier = Modifier.size(54.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                    Icon(
+                                        imageVector = Icons.Default.DocumentScanner,
+                                        contentDescription = null,
+                                        tint = androidx.compose.ui.graphics.Color(0xFFF4F6FA),
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = if (isVaultEmpty) "Scan your first document" else "No matching documents",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = androidx.compose.ui.graphics.Color(0xFFF6F8FC),
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = if (isVaultEmpty) {
+                                    "Capture IDs, passports, or PDFs with auto-crop and offline searchable OCR"
+                                } else {
+                                    "Try another keyword from the document title or scanned text"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = androidx.compose.ui.graphics.Color(0xFFC8D2E6).copy(alpha = 0.84f),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             } else {
-                Text(
-                    text = if (filteredDocuments.size == 1) "1 encrypted document" else "${filteredDocuments.size} encrypted documents",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
-                )
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 140.dp, top = 2.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 140.dp, top = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(filteredDocuments, key = { it.id }) { doc ->
@@ -345,17 +382,7 @@ fun DocumentsScreen(
             }
 
             ExtendedFloatingActionButton(
-                onClick = {
-                    statusError = null
-                    scope.launch {
-                        try {
-                            val sender = DocumentScannerFactory.getStartScanIntentSender(activity)
-                            scanLauncher.launch(IntentSenderRequest.Builder(sender).build())
-                        } catch (e: Exception) {
-                            statusError = "Document scanner unavailable: ${e.message}. Use Import File instead."
-                        }
-                    }
-                },
+                onClick = { launchScanner() },
                 containerColor = QuantumEmerald,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),
@@ -456,12 +483,12 @@ private fun DocumentCard(
     val pageLabel = if (doc.pageCount == 1) "1 page" else "${doc.pageCount} pages"
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = VaultSurface,
-        border = BorderStroke(1.dp, VaultBorder),
+        shape = RoundedCornerShape(18.dp),
+        color = VaultSurface.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.09f)),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
     ) {
         Row(
@@ -777,9 +804,8 @@ private fun SecureDocumentViewerDialog(
                         contentAlignment = Alignment.Center,
                     ) {
                         QuantumSynthesisPanel(
-                            title = "Materializing Pages",
-                            subtitle = "DECRYPTING AES-256-GCM STREAM",
-                            icon = Icons.Default.Description,
+                            title = "Decrypting pages",
+                            subtitle = "AES-256-GCM STREAM",
                         )
                     }
                     errorMsg != null -> Box(

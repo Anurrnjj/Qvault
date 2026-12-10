@@ -72,9 +72,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumMiniCore
-import com.qvault.app.ui.components.QuantumPrismCard
+import com.qvault.app.ui.components.EditorialSectionHeader
+import com.qvault.app.ui.components.LiquidIridescentBubble
 import com.qvault.app.ui.components.QuantumSynthesisPanel
+import com.qvault.app.ui.components.SmokedGlassCard
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
 import com.qvault.app.ui.theme.VaultSurface
@@ -177,31 +178,45 @@ fun SecuritySettingsScreen(
         backupBusyLabel?.let { label ->
             QuantumSynthesisPanel(
                 title = label,
-                subtitle = "ML-KEM-1024 • ML-DSA-87 • SHA3-512",
-                icon = Icons.Default.Shield,
+                subtitle = "ML-KEM-1024 · ML-DSA-87 · SHA3-512",
                 compact = true,
             )
         }
 
-        // 1. Quantum Security Audit Panel (weighted two-column aligned rows with holographic prism rim)
-        QuantumPrismCard(
-            cornerRadius = 18.dp,
-            borderAlpha = 0.60f,
+        EditorialSectionHeader(
+            index = "03",
+            label = "Security",
+            trailing = "offline",
+        )
+
+        // 1. Quantum Security Audit Panel (smoked obsidian glass + subtle floating iridescent droplet)
+        SmokedGlassCard(
+            cornerRadius = 20.dp,
+            highlighted = true,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                QuantumMiniCore(
-                    icon = Icons.Default.Shield,
-                    size = 32.dp,
-                )
-                Text(
-                    text = "Quantum Security Audit",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "CRYPTOGRAPHY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Quantum Security Audit",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                LiquidIridescentBubble(
+                    size = 44.dp,
+                    active = false,
                 )
             }
             Spacer(Modifier.height(10.dp))
@@ -642,10 +657,8 @@ fun SecuritySettingsScreen(
 
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = VaultSurface,
-        border = BorderStroke(1.dp, VaultBorder),
+    SmokedGlassCard(
+        cornerRadius = 20.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

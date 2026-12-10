@@ -64,10 +64,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qvault.app.security.VaultSessionManager
-import com.qvault.app.ui.components.QuantumAlienCoreOrb
+import com.qvault.app.ui.components.EditorialSectionHeader
+import com.qvault.app.ui.components.LiquidIridescentBubble
 import com.qvault.app.ui.components.QuantumNebulaBackdrop
-import com.qvault.app.ui.components.QuantumPrismCard
 import com.qvault.app.ui.components.QuantumSynthesisPanel
+import com.qvault.app.ui.components.SmokedGlassCard
+import com.qvault.app.ui.components.StippleWaveCard
 import com.qvault.app.ui.theme.QuantumCyan
 import com.qvault.app.ui.theme.QuantumEmerald
 import com.qvault.app.ui.theme.VaultBorder
@@ -94,7 +96,7 @@ fun OnboardingScreen(
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         var isGeneratingState by remember { mutableStateOf(false) }
         Box(modifier = Modifier.fillMaxSize()) {
-            QuantumNebulaBackdrop(intensity = if (isGeneratingState) 1.35f else 0.92f)
+            QuantumNebulaBackdrop(intensity = if (isGeneratingState) 1.3f else 1.0f)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -105,27 +107,17 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Step pill indicator
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = QuantumEmerald.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, QuantumEmerald.copy(alpha = 0.38f)),
-                ) {
-                    Text(
-                        text = if (isRecoveryStep) "STEP 2 OF 2 • RECOVERY KIT" else "STEP 1 OF 2 • VAULT SETUP",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = QuantumEmerald,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                    )
-                }
+                EditorialSectionHeader(
+                    index = if (isRecoveryStep) "02" else "01",
+                    label = if (isRecoveryStep) "Recovery Kit" else "Vault Setup",
+                    trailing = "post-quantum",
+                )
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(18.dp))
 
                 if (!isGeneratingState) {
-                    QuantumAlienCoreOrb(
-                        icon = if (isRecoveryStep) Icons.Default.VpnKey else Icons.Default.Shield,
-                        size = 122.dp,
+                    LiquidIridescentBubble(
+                        size = 90.dp,
                         active = false,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -154,9 +146,10 @@ fun OnboardingScreen(
 
                 Spacer(Modifier.height(22.dp))
 
-                QuantumPrismCard(
-                    cornerRadius = 20.dp,
-                    borderAlpha = 0.68f,
+                StippleWaveCard(
+                    cornerRadius = 24.dp,
+                    speed = 0.8f,
+                    bioTint = true,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -342,14 +335,13 @@ fun OnboardingScreen(
 
             if (isGenerating) {
                 QuantumSynthesisPanel(
-                    title = "Synthesizing Quantum Keys",
-                    subtitle = "ML-KEM-1024 • ML-DSA-87 • ARGON2ID",
-                    icon = Icons.Default.Shield,
+                    title = "Synthesizing quantum keys",
+                    subtitle = "ML-KEM-1024 · ML-DSA-87 · ARGON2ID",
                     modifier = Modifier.fillMaxWidth(),
                 )
-            } else QuantumPrismCard(
+            } else SmokedGlassCard(
                 cornerRadius = 22.dp,
-                borderAlpha = 0.62f,
+                highlighted = true,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
